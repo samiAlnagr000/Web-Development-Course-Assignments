@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head> 
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body{
+            font-family: Tahoma, sans-serif;
+            max-width: 520px;
+            margin: 40px auto;
+            background: #f4f6f8;
+            padding: 20px;
+        }
+        #card{
+            border: gray solid 2px;
+            border-radius: 10px;
+            padding: 20px;
+            max-width: 350px;
+        }
+        .removeAllButton{
+            background-color: crimson;
+            color: white;
+            margin: 5px;
+            padding :10px;
+            border-radius: 5px;
+            border: none;
+        }
+        .addButton{
+            background-color:forestgreen;
+            color: white;
+            margin: 5px;
+            padding :10px;
+            border-radius: 5px;
+            border: none;
+        }
+        input{
+            padding: 10px;
+            font-size: 15px;
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div id="card">
+        <h1>تطبيق locastorge </h1>
+        <input placeholder="اكتب مهمة جديدة" id="taskInput">
+        <button class="addButton" onclick="addTask()">اضافة</button>
+        <button class="removeAllButton" onclick="clearAllTasks()">حذف الكل</button>
+        <ul id="taskList"></ul>
+    </div>
+    <script>
+        const STORAGE_KEY = "student_tasks";
+        function getTasks() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            if (data !== null) {
+                return JSON.parse(data);
+            } else {
+                return [];
+            }
+        }
+        function renderTasks() {
+            const tasks = getTasks();
+            const list = document.getElementById("taskList");
+            list.innerHTML = "";
+            for (let i = 0; i < tasks.length; i++) {
+                const task = tasks[i];
+                const li = document.createElement("li");
+                li.innerHTML = `
+                                   <span>${task}</span>
+                                   <button class="danger" onclick="deleteTask(${i})">حذف</button>
+                               `;
+                list.appendChild(li);
+            }
+        }
+        function addTask(){
+            const input = document.getElementById("taskInput");
+            const text = input.value.trim();
+            if (!text) return;
+
+            const tasks = getTasks();
+            tasks.push(text);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+
+            input.value = "";
+
+            renderTasks();
+        }
+         function deleteTask(index) {
+            const tasks = getTasks();
+            tasks.splice(index, 1); 
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+            renderTasks();
+        }
+
+        function clearAllTasks() {
+            localStorage.removeItem(STORAGE_KEY);
+            renderTasks();
+        }
+
+         renderTasks(); 
+    </script>
+</body>
+</html>
